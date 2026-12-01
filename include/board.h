@@ -1,6 +1,3 @@
-// board.h — игровое поле «Морского боя».
-// Ответственный: Участник 1 (ветка feature/core).
-
 #ifndef SEABATTLE_BOARD_H_
 #define SEABATTLE_BOARD_H_
 
@@ -76,4 +73,4 @@ class Board {
   std::vector<Ship> ships_;
 };
 
-#endif  // SEABATTLE_BOARD_H_
+#endif

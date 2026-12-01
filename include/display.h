@@ -1,7 +1,3 @@
-// display.h — вывод в консоль и ввод игрока.
-// Интерфейс задан Участником 1, реализацию (display.cpp) пишет Участник 3
-// в ветке feature/ui. Сигнатуры не менять — их вызывает Game.
-
 #ifndef SEABATTLE_DISPLAY_H_
 #define SEABATTLE_DISPLAY_H_
 
@@ -25,6 +21,6 @@ void ShowMessage(const std::string& message);
 // Задаёт вопрос и ждёт ответа y/n. Возвращает true для "y".
 bool AskYesNo(const std::string& question);
 
-}  // namespace ui
+}
 
-#endif  // SEABATTLE_DISPLAY_H_
+#endif

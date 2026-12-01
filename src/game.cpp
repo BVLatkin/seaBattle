@@ -1,6 +1,3 @@
-// game.cpp — реализация игрового цикла.
-// Ответственный: Участник 1 (ветка feature/core).
-
 #include "game.h"
 
 #include <string>

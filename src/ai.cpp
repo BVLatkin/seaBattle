@@ -1,6 +1,3 @@
-
-// ai.cpp — реализация компьютерного противника.
-
 #include "ai.h"
 
 #include <stdexcept>

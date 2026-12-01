@@ -1,7 +1,3 @@
-// ai.h — компьютерный противник.
-// Интерфейс задан Участником 1, реализацию (ai.cpp) пишет Участник 2
-// в ветке feature/ai. Публичные методы не менять — их вызывает Game.
-
 #ifndef SEABATTLE_AI_H_
 #define SEABATTLE_AI_H_
 
@@ -42,4 +38,4 @@ class Ai {
   std::vector<Coord> targets_;
 };
 
-#endif  // SEABATTLE_AI_H_
+#endif

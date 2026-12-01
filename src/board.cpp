@@ -1,6 +1,3 @@
-// board.cpp — реализация игрового поля.
-// Ответственный: Участник 1 (ветка feature/core).
-
 #include "board.h"
 
 Board::Board() { Clear(); }

@@ -1,6 +1,3 @@
-// display.cpp — реализация консольного вывода и ввода игрока.
-// Ответственный: Участник 3 (ветка feature/ui).
-
 #include "display.h"
 
 #include <cctype>
@@ -159,4 +156,4 @@ bool AskYesNo(const std::string& question) {
   }
 }
 
-}  // namespace ui
+}

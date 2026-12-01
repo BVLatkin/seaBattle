@@ -1,6 +1,3 @@
-// game.h — игровой цикл: игрок против компьютера.
-// Ответственный: Участник 1 (ветка feature/core).
-
 #ifndef SEABATTLE_GAME_H_
 #define SEABATTLE_GAME_H_
 
@@ -30,4 +27,4 @@ class Game {
   Ai ai_;
 };
 
-#endif  // SEABATTLE_GAME_H_
+#endif

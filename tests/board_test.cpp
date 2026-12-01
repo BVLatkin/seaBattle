@@ -1,7 +1,3 @@
-// board_test.cpp — проверка логики поля без ИИ и интерфейса.
-// Ответственный: Участник 1 (ветка feature/core).
-// Запуск: ./board_test — при успехе печатает "Все тесты пройдены".
-
 #include <cassert>
 #include <iostream>
 #include <random>

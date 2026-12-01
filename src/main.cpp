@@ -1,8 +1,4 @@
-// main.cpp — точка входа.
-// Ответственный: Участник 1 (ветка feature/core).
-
 #include <ctime>
-
 #include "game.h"
 
 #ifdef _WIN32
