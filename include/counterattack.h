@@ -5,15 +5,15 @@
 
 #include "board.h"
 
-static constexpr int kUses = 2;
-
 class Counterattack {
  public:
+  static constexpr int kUses = 2;
+
   void Reset();
-  
+
   // true — игрок получает ответный выстрел.
   bool OnEnemyShot(ShotResult result);
-  
+
   int uses_left() const { return uses_left_; }
 
  private:
