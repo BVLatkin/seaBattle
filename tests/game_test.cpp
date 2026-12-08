@@ -1,7 +1,4 @@
-// game_test.cpp — проверка правил партии и способностей без окна.
-// Ответственный: Участник 1. Проверки способности включаются сами,
-// как только её автор поставит число использований больше 0.
-// Запуск: ./build/game_test — при успехе печатает "Все тесты игры пройдены".
+// game_test.cpp — тесты правил и способностей. Автор: Богдан.
 
 #include <cassert>
 #include <iostream>
@@ -18,14 +15,13 @@
 
 namespace {
 
-// Играет партию до конца: игрок стреляет по клеткам подряд.
 void PlayFullGame(unsigned seed) {
   Game game(seed);
   assert(game.phase() == Phase::kSetup);
-  assert(!game.PlayerShoot({0, 0}));  // До начала боя стрелять нельзя.
+  assert(!game.PlayerShoot({0, 0}));
   assert(game.ShufflePlayerFleet());
   assert(game.StartBattle());
-  assert(!game.ShufflePlayerFleet());  // В бою перемешать нельзя.
+  assert(!game.ShufflePlayerFleet());
 
   int next = 0;
   for (int step = 0; step < 100000 && game.phase() != Phase::kGameOver;
@@ -34,7 +30,6 @@ void PlayFullGame(unsigned seed) {
       game.ComputerStep();
       continue;
     }
-    // Ход игрока или контратака: ищем ещё не обстрелянную клетку.
     const Board& enemy = game.enemy_board();
     while (next < Board::kSize * Board::kSize) {
       Cell cell = enemy.CellAt(next / Board::kSize, next % Board::kSize);
@@ -55,13 +50,13 @@ void TestSonar() {
     return;
   }
   Board board;
-  assert(board.PlaceShip(0, 0, 3, true));  // A1-C1
-  assert(board.PlaceShip(4, 4, 1, true));  // E5
-  assert(SonarScan(board, {0, 0}) == 2);   // Угол: A1, B1.
-  assert(SonarScan(board, {1, 1}) == 3);   // A1, B1, C1.
+  assert(board.PlaceShip(0, 0, 3, true));
+  assert(board.PlaceShip(4, 4, 1, true));
+  assert(SonarScan(board, {0, 0}) == 2);
+  assert(SonarScan(board, {1, 1}) == 3);
   assert(SonarScan(board, {4, 4}) == 1);
   assert(SonarScan(board, {7, 7}) == 0);
-  board.Shoot(0, 0);                       // Подбитые тоже считаются.
+  board.Shoot(0, 0);
   assert(SonarScan(board, {1, 1}) == 3);
 
   Game game(1);
@@ -69,7 +64,7 @@ void TestSonar() {
   assert(game.sonar_left() == kSonarUses);
   assert(game.UseSonar({4, 4}));
   assert(game.sonar_left() == kSonarUses - 1);
-  assert(game.phase() == Phase::kComputerTurn);  // Сонар тратит ход.
+  assert(game.phase() == Phase::kComputerTurn);
   std::cout << "  сонар: OK\n";
 }
 
@@ -79,17 +74,17 @@ void TestTorpedo() {
     return;
   }
   Board board;
-  assert(board.PlaceShip(3, 5, 2, true));  // F4-G4
-  assert(board.PlaceShip(6, 2, 3, false));  // C7-C9
+  assert(board.PlaceShip(3, 5, 2, true));
+  assert(board.PlaceShip(6, 2, 3, false));
 
-  TorpedoResult t = LaunchTorpedo(board, 3, true);  // По строке 4.
+  TorpedoResult t = LaunchTorpedo(board, 3, true);
   assert(t.result == ShotResult::kHit && t.cell.row == 3 && t.cell.col == 5);
-  t = LaunchTorpedo(board, 3, true);  // Пролетает над F4, бьёт G4.
+  t = LaunchTorpedo(board, 3, true);
   assert(t.result == ShotResult::kKill && t.cell.col == 6);
-  t = LaunchTorpedo(board, 2, false);  // По столбцу C — сверху вниз.
+  t = LaunchTorpedo(board, 2, false);
   assert(t.result == ShotResult::kHit && t.cell.row == 6 && t.cell.col == 2);
-  assert(!board.IsSunkAt(6, 2));  // Корабль не уничтожен целиком.
-  t = LaunchTorpedo(board, 0, true);  // Пустая строка.
+  assert(!board.IsSunkAt(6, 2));
+  t = LaunchTorpedo(board, 0, true);
   assert(t.result == ShotResult::kMiss && t.cell.row == -1);
   std::cout << "  торпеда: OK\n";
 }
@@ -114,7 +109,7 @@ void TestSmoke() {
     assert(smoke.Activate());
     smoke.OnEnemyTurnEnd();
   }
-  assert(!smoke.Activate());  // Использования закончились.
+  assert(!smoke.Activate());
   std::cout << "  дымовая завеса: OK\n";
 }
 
@@ -125,7 +120,7 @@ void TestCounterattack() {
   }
   Counterattack counter;
   counter.Reset();
-  assert(!counter.OnEnemyShot(ShotResult::kHit));  // Только за убитый.
+  assert(!counter.OnEnemyShot(ShotResult::kHit));
   for (int i = 0; i < Counterattack::kUses; ++i) {
     assert(counter.OnEnemyShot(ShotResult::kKill));
   }
@@ -134,7 +129,7 @@ void TestCounterattack() {
   std::cout << "  контратака: OK\n";
 }
 
-}  // namespace
+}
 
 int main() {
 #ifdef _WIN32
