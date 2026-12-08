@@ -1,5 +1,6 @@
 // board.h — игровое поле «Морского боя».
-// Ответственный: Участник 1 (ветка feature/core).
+// Ответственный: Участник 1 (ветка feature/core, доработано в feature/gui).
+// Размер поля и состав флота меняет Участник 3 (ветка feature/big-field).
 
 #ifndef SEABATTLE_BOARD_H_
 #define SEABATTLE_BOARD_H_
@@ -8,7 +9,8 @@
 #include <string>
 #include <vector>
 
-// Координата клетки: строка 0..9 (цифры 1..10), столбец 0..9 (буквы A..J).
+// Координата клетки: строка 0..kSize-1 (цифры 1..kSize),
+// столбец 0..kSize-1 (буквы A, B, C...).
 struct Coord {
   int row;
   int col;
@@ -33,7 +35,11 @@ enum class ShotResult { kMiss, kHit, kKill, kAlreadyShot, kInvalid };
 
 class Board {
  public:
+  // Размер поля. Окно игры подстраивается под него автоматически.
   static constexpr int kSize = 10;
+
+  // Состав флота — длины кораблей. Меняется вместе с kSize.
+  static constexpr int kFleet[] = {4, 3, 3, 2, 2, 2, 1, 1, 1, 1};
 
   Board();
 
@@ -47,7 +53,7 @@ class Board {
   // Ставит корабль, если это разрешено. Возвращает true при успехе.
   bool PlaceShip(int row, int col, int length, bool horizontal);
 
-  // Случайная расстановка стандартного флота: 1x4, 2x3, 3x2, 4x1.
+  // Случайная расстановка флота kFleet.
   void PlaceRandomly(std::mt19937& rng);
 
   // Выстрел по клетке. При потоплении корабля клетки вокруг него
@@ -59,6 +65,9 @@ class Board {
 
   // Сколько кораблей ещё на плаву.
   int AliveShips() const;
+
+  // Стоит ли в клетке корабль, который уже потоплен (для отрисовки).
+  bool IsSunkAt(int row, int col) const;
 
   Cell CellAt(int row, int col) const { return cells_[row][col]; }
   const std::vector<Ship>& ships() const { return ships_; }

@@ -1,5 +1,5 @@
 // board.cpp — реализация игрового поля.
-// Ответственный: Участник 1 (ветка feature/core).
+// Ответственный: Участник 1 (ветка feature/core, доработано в feature/gui).
 
 #include "board.h"
 
@@ -57,7 +57,6 @@ bool Board::PlaceShip(int row, int col, int length, bool horizontal) {
 }
 
 void Board::PlaceRandomly(std::mt19937& rng) {
-  const int kFleet[] = {4, 3, 3, 2, 2, 2, 1, 1, 1, 1};
   std::uniform_int_distribution<int> pos(0, kSize - 1);
   std::uniform_int_distribution<int> dir(0, 1);
 
@@ -112,6 +111,12 @@ void Board::MarkAroundShip(const Ship& ship) {
       }
     }
   }
+}
+
+bool Board::IsSunkAt(int row, int col) const {
+  if (!InBounds(row, col)) return false;
+  int index = ship_index_[row][col];
+  return index >= 0 && ships_[index].IsSunk();
 }
 
 bool Board::AllSunk() const { return AliveShips() == 0; }
