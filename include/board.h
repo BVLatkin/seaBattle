@@ -1,4 +1,4 @@
-// board.h — игровое поле. Автор: Богдан.
+// board.h — поле, корабли и выстрелы. Автор: Богдан.
 
 #ifndef SEABATTLE_BOARD_H_
 #define SEABATTLE_BOARD_H_
