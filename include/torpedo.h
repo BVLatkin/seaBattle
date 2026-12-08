@@ -5,8 +5,8 @@
 
 #include "board.h"
 
-// Число использований; 0 — способность выключена.
-constexpr int kTorpedoUses = 0;
+// Число использований
+static constexpr int kTorpedoUses = 1;
 
 struct TorpedoResult {
   ShotResult result = ShotResult::kMiss;
