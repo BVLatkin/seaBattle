@@ -1,4 +1,4 @@
-// game_test.cpp — тесты правил и способностей. Автор: Богдан.
+// game_test.cpp — тесты правил партии и способностей. Автор: Богдан.
 
 #include <cassert>
 #include <iostream>
