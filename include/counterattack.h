@@ -1,4 +1,4 @@
-// counterattack.h — контратака. Интерфейс: Богдан, реализация: Дима.
+// counterattack.h — способность «Контратака». Интерфейс: Богдан, реализация: Дима.
 
 #ifndef SEABATTLE_COUNTERATTACK_H_
 #define SEABATTLE_COUNTERATTACK_H_
