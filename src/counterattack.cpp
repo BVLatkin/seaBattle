@@ -1,4 +1,4 @@
-// counterattack.cpp — контратака. Реализация: Дима.
+// counterattack.cpp — способность «Контратака». Автор: Дима.
 
 #include "counterattack.h"
 
