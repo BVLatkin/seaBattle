@@ -51,18 +51,37 @@ g++ -std=c++17 -Iinclude tests/board_test.cpp src/board.cpp -o build/board_test 
 g++ -std=c++17 -Iinclude tests/game_test.cpp src/board.cpp src/game.cpp src/ai.cpp src/sonar.cpp src/torpedo.cpp src/smoke.cpp src/counterattack.cpp -o build/game_test && ./build/game_test
 ```
 
-## Структура
+## Структура проекта
 
-| Файлы | Что делают |
-|---|---|
-| `board.h/.cpp` | поле, корабли, выстрелы |
-| `game.h/.cpp` | правила партии: очерёдность ходов, способности, победа |
-| `gui.h/.cpp`, `main.cpp` | окно игры на raylib |
-| `ai.h/.cpp` | компьютерный противник |
-| `sonar`, `smoke` | способности «Сонар» и «Дымовая завеса» |
-| `torpedo`, `counterattack` | способности «Торпедный удар» и «Контратака» |
-| `tests/` | тесты поля и правил |
-| `assets/` | шрифт DejaVu Sans с кириллицей (свободная лицензия) |
+```
+seaBattle/
+├── include/               заголовки: объявления классов и функций
+│   ├── board.h            поле, корабли, выстрелы — Богдан
+│   ├── game.h             правила партии: ходы, способности, победа — Богдан
+│   ├── gui.h              окно игры — Богдан
+│   ├── ai.h               компьютерный противник — Эльдар
+│   ├── sonar.h            способность «Сонар» — Эльдар
+│   ├── smoke.h            способность «Дымовая завеса» — Эльдар
+│   ├── torpedo.h          способность «Торпедный удар» — Дима
+│   └── counterattack.h    способность «Контратака» — Дима
+├── src/                   реализация (код функций из include/)
+│   ├── main.cpp           запуск игры — Богдан
+│   ├── board.cpp          поле, корабли, выстрелы — Богдан
+│   ├── game.cpp           правила партии — Богдан
+│   ├── gui.cpp            окно игры на raylib — Богдан
+│   ├── ai.cpp             компьютерный противник — Эльдар
+│   ├── sonar.cpp          сонар — Эльдар
+│   ├── smoke.cpp          дымовая завеса — Эльдар
+│   ├── torpedo.cpp        торпедный удар — Дима
+│   └── counterattack.cpp  контратака — Дима
+├── tests/                 автоматические проверки без окна
+│   ├── board_test.cpp     тесты поля — Богдан
+│   └── game_test.cpp      тесты правил и способностей — Богдан
+├── assets/                шрифт DejaVu Sans с русскими буквами
+├── CMakeLists.txt         сборка проекта (CMake, Visual Studio)
+├── .gitignore             что не хранится в Git (папка build и др.)
+└── README.md              описание проекта
+```
 
 ## Роли и ветки
 
@@ -71,4 +90,3 @@ g++ -std=c++17 -Iinclude tests/game_test.cpp src/board.cpp src/game.cpp src/ai.c
 | Богдан | ядро игры, оконный интерфейс, правила со способностями | `feature/core`, `feature/gui` |
 | Эльдар | компьютерный противник, сонар, дымовая завеса | `feature/ai`, `feature/sonar-smoke` |
 | Дима | консольный интерфейс (первая версия), торпедный удар, контратака, поле 12×12 | `feature/ui`, `feature/torpedo-counter` |
-
