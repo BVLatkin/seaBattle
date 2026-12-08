@@ -72,4 +72,3 @@ g++ -std=c++17 -Iinclude tests/game_test.cpp src/board.cpp src/game.cpp src/ai.c
 | Эльдар | компьютерный противник, сонар, дымовая завеса | `feature/ai`, `feature/sonar-smoke` |
 | Дима | консольный интерфейс (первая версия), торпедный удар, контратака, поле 12×12 | `feature/ui`, `feature/torpedo-counter` |
 
-Задания участникам — в файле [TASKS.md](TASKS.md).
