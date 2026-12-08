@@ -1,4 +1,4 @@
-// board_test.cpp — тесты поля. Автор: Богдан.
+// board_test.cpp — тесты поля и кораблей. Автор: Богдан.
 
 #include <cassert>
 #include <iostream>
