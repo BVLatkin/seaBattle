@@ -1,4 +1,4 @@
-// torpedo.cpp — торпедный удар по линии.
+// torpedo.cpp — способность «Торпедный удар».
 // Ответственный: Участник 3 (ветка feature/torpedo-counter).
 
 #include "torpedo.h"
