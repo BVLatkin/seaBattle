@@ -1,4 +1,4 @@
-// torpedo.h — торпедный удар. Интерфейс: Богдан, реализация: Дима.
+// torpedo.h — способность «Торпедный удар». Интерфейс: Богдан, реализация: Дима.
 
 #ifndef SEABATTLE_TORPEDO_H_
 #define SEABATTLE_TORPEDO_H_
