@@ -1,107 +1,210 @@
-// game.cpp — реализация игрового цикла.
-// Ответственный: Участник 1 (ветка feature/core).
+// game.cpp — правила партии.
+// Ответственный: Участник 1 (ветка feature/gui).
 
 #include "game.h"
 
-#include <string>
+#include <exception>
 
-#include "display.h"
+#include "sonar.h"
+#include "torpedo.h"
 
-Game::Game(unsigned seed) : rng_(seed), ai_(seed + 1) {}
+namespace {
 
-void Game::Run() {
-  ui::ShowMessage("=== МОРСКОЙ БОЙ ===");
-  ui::ShowMessage("Ход вводится как буква и число, например B7. Выход — q.");
+std::string ResultText(ShotResult result) {
+  switch (result) {
+    case ShotResult::kMiss:
+      return "мимо";
+    case ShotResult::kHit:
+      return "ранил";
+    case ShotResult::kKill:
+      return "убил!";
+    default:
+      return "—";
+  }
+}
 
-  SetupPlayerFleet();
+bool IsHit(ShotResult result) {
+  return result == ShotResult::kHit || result == ShotResult::kKill;
+}
+
+std::string LineName(int line, bool horizontal) {
+  if (horizontal) return "строке " + std::to_string(line + 1);
+  return "столбцу " + std::string(1, static_cast<char>('A' + line));
+}
+
+}  // namespace
+
+Game::Game(unsigned seed) : rng_(seed) { NewGame(); }
+
+void Game::NewGame() {
+  player_board_.PlaceRandomly(rng_);
   enemy_board_.PlaceRandomly(rng_);
-
-  bool player_turn = true;
-  while (true) {
-    if (player_turn) {
-      bool quit = false;
-      player_turn = PlayerTurn(&quit);
-      if (quit) {
-        ui::ShowMessage("Игра прервана.");
-        return;
-      }
-      if (enemy_board_.AllSunk()) {
-        ui::PrintBoards(player_board_, enemy_board_);
-        ui::ShowMessage("ПОБЕДА! Все корабли противника потоплены.");
-        return;
-      }
-    } else {
-      player_turn = !ComputerTurn();
-      if (player_board_.AllSunk()) {
-        ui::PrintBoards(player_board_, enemy_board_);
-        ui::ShowMessage("ПОРАЖЕНИЕ. Компьютер потопил весь ваш флот.");
-        return;
-      }
-    }
-  }
+  ai_ = std::make_unique<Ai>(static_cast<unsigned>(rng_()));
+  smoke_.Reset();
+  counterattack_.Reset();
+  sonar_left_ = kSonarUses;
+  torpedo_left_ = kTorpedoUses;
+  sonar_readings_.clear();
+  log_.clear();
+  last_computer_shot_ = {-1, -1};
+  player_won_ = false;
+  phase_ = Phase::kSetup;
+  Log("Расставьте флот: «Перемешать» или «В бой!».");
 }
 
-void Game::SetupPlayerFleet() {
-  while (true) {
-    player_board_.PlaceRandomly(rng_);
-    ui::PrintBoards(player_board_, enemy_board_);
-    if (ui::AskYesNo("Оставить такую расстановку кораблей?")) return;
-  }
+bool Game::ShufflePlayerFleet() {
+  if (phase_ != Phase::kSetup) return false;
+  player_board_.PlaceRandomly(rng_);
+  return true;
 }
 
-bool Game::PlayerTurn(bool* quit) {
-  ui::PrintBoards(player_board_, enemy_board_);
-  Coord shot{};
-  if (!ui::ReadShot(&shot)) {
-    *quit = true;
+bool Game::StartBattle() {
+  if (phase_ != Phase::kSetup) return false;
+  phase_ = Phase::kPlayerTurn;
+  Log("Бой начался! Ваш ход.");
+  return true;
+}
+
+bool Game::PlayerShoot(Coord target) {
+  if (phase_ != Phase::kPlayerTurn && phase_ != Phase::kCounterattack) {
     return false;
   }
+  ShotResult result = enemy_board_.Shoot(target.row, target.col);
+  if (!IsHit(result) && result != ShotResult::kMiss) return false;
 
-  std::string where = Board::CoordToString(shot);
-  switch (enemy_board_.Shoot(shot.row, shot.col)) {
-    case ShotResult::kInvalid:
-      ui::ShowMessage("Такой клетки нет на поле.");
-      return true;
-    case ShotResult::kAlreadyShot:
-      ui::ShowMessage("Вы уже стреляли в " + where + ".");
-      return true;
-    case ShotResult::kMiss:
-      ui::ShowMessage(where + ": мимо. Ход переходит компьютеру.");
-      return false;
-    case ShotResult::kHit:
-      ui::ShowMessage(where + ": ранил! Стреляйте ещё.");
-      return true;
-    case ShotResult::kKill:
-      ui::ShowMessage(where + ": убил! Осталось кораблей противника: " +
-                      std::to_string(enemy_board_.AliveShips()));
-      return true;
-  }
-  return false;
+  std::string who = phase_ == Phase::kCounterattack ? "Контратака" : "Вы";
+  Log(who + " → " + Board::CoordToString(target) + ": " + ResultText(result));
+  AfterPlayerShot(result);
+  return true;
 }
 
-bool Game::ComputerTurn() {
+bool Game::UseSonar(Coord center) {
+  if (!IsPlayerTurn() || sonar_left_ <= 0) return false;
+  if (!Board::InBounds(center.row, center.col)) return false;
+
+  int ships = SonarScan(enemy_board_, center);
+  --sonar_left_;
+  sonar_readings_.push_back({center, ships});
+  Log("Сонар в районе " + Board::CoordToString(center) +
+      ": клеток с кораблями — " + std::to_string(ships));
+  phase_ = Phase::kComputerTurn;  // Сканирование тратит ход.
+  return true;
+}
+
+bool Game::UseTorpedo(int line, bool horizontal) {
+  if (!IsPlayerTurn() || torpedo_left_ <= 0) return false;
+  if (line < 0 || line >= Board::kSize) return false;
+
+  TorpedoResult torpedo = LaunchTorpedo(enemy_board_, line, horizontal);
+  --torpedo_left_;
+  if (IsHit(torpedo.result)) {
+    Log("Торпеда по " + LineName(line, horizontal) + " → " +
+        Board::CoordToString(torpedo.cell) + ": " +
+        ResultText(torpedo.result));
+    AfterPlayerShot(torpedo.result);
+  } else {
+    Log("Торпеда прошла по " + LineName(line, horizontal) +
+        " и ни в кого не попала.");
+    AfterPlayerShot(ShotResult::kMiss);
+  }
+  return true;
+}
+
+bool Game::UseSmoke() {
+  if (!IsPlayerTurn() || !smoke_.Activate()) return false;
+  Log("Дымовая завеса! Компьютер не узнает результаты следующего хода.");
+  return true;
+}
+
+void Game::AfterPlayerShot(ShotResult result) {
+  if (enemy_board_.AllSunk()) {
+    phase_ = Phase::kGameOver;
+    player_won_ = true;
+    Log("ПОБЕДА! Флот противника уничтожен.");
+    return;
+  }
+  if (phase_ == Phase::kCounterattack) {
+    phase_ = Phase::kComputerTurn;  // Компьютер продолжает свой ход.
+    return;
+  }
+  if (result == ShotResult::kMiss) phase_ = Phase::kComputerTurn;
+}
+
+void Game::ComputerStep() {
+  if (phase_ != Phase::kComputerTurn) return;
+
   // Защита от зацикливания, если ИИ выдаёт уже обстрелянные клетки.
-  const int kMaxAttempts = 200;
+  const int kMaxAttempts = 500;
   for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
-    Coord shot = ai_.NextShot();
-    ShotResult result = player_board_.Shoot(shot.row, shot.col);
-    ai_.ReportResult(shot, result);
-    if (result == ShotResult::kInvalid || result == ShotResult::kAlreadyShot) {
+    Coord shot = AskAi();
+    ShotResult real = player_board_.Shoot(shot.row, shot.col);
+    if (!IsHit(real) && real != ShotResult::kMiss) {
+      ai_->ReportResult(shot, real);
       continue;
     }
-
-    std::string where = "Компьютер стреляет в " + Board::CoordToString(shot);
-    if (result == ShotResult::kMiss) {
-      ui::ShowMessage(where + ": мимо. Ваш ход.");
-      return false;
-    }
-    if (result == ShotResult::kHit) {
-      ui::ShowMessage(where + ": ранил ваш корабль!");
-    } else {
-      ui::ShowMessage(where + ": убил ваш корабль! Осталось ваших: " +
-                      std::to_string(player_board_.AliveShips()));
-    }
-    return true;
+    ResolveComputerShot(shot, real);
+    return;
   }
-  return false;
+  // ИИ застрял — стреляем по случайной свободной клетке, чтобы игра шла.
+  Coord shot = RandomOpenCell();
+  ResolveComputerShot(shot, player_board_.Shoot(shot.row, shot.col));
+}
+
+// Спрашивает у ИИ клетку. Если ИИ выбросил исключение (например, решил,
+// что клеток не осталось), игра не падает, а берёт случайную свободную.
+Coord Game::AskAi() {
+  try {
+    return ai_->NextShot();
+  } catch (const std::exception&) {
+    return RandomOpenCell();
+  }
+}
+
+Coord Game::RandomOpenCell() {
+  std::vector<Coord> open;
+  for (int r = 0; r < Board::kSize; ++r) {
+    for (int c = 0; c < Board::kSize; ++c) {
+      Cell cell = player_board_.CellAt(r, c);
+      if (cell == Cell::kEmpty || cell == Cell::kShip) open.push_back({r, c});
+    }
+  }
+  if (open.empty()) return {0, 0};
+  std::uniform_int_distribution<size_t> pick(0, open.size() - 1);
+  return open[pick(rng_)];
+}
+
+void Game::ResolveComputerShot(Coord shot, ShotResult real) {
+  // Под дымовой завесой компьютер получает искажённый результат.
+  ShotResult seen = smoke_.active() ? smoke_.Filter(real) : real;
+  ai_->ReportResult(shot, seen);
+  last_computer_shot_ = shot;
+
+  std::string line = "Компьютер → " + Board::CoordToString(shot) + ": " +
+                     ResultText(real);
+  if (seen != real) line += " (скрыто дымом)";
+  Log(line);
+
+  if (player_board_.AllSunk()) {
+    phase_ = Phase::kGameOver;
+    player_won_ = false;
+    Log("ПОРАЖЕНИЕ. Компьютер потопил весь ваш флот.");
+    return;
+  }
+  if (real == ShotResult::kMiss) {
+    EndComputerTurn();
+  } else if (counterattack_.OnEnemyShot(real)) {
+    phase_ = Phase::kCounterattack;
+    Log("КОНТРАТАКА! У вас один ответный выстрел.");
+  }
+}
+
+void Game::EndComputerTurn() {
+  smoke_.OnEnemyTurnEnd();
+  phase_ = Phase::kPlayerTurn;
+}
+
+void Game::Log(const std::string& line) {
+  log_.push_back(line);
+  const size_t kMaxLines = 100;
+  if (log_.size() > kMaxLines) log_.erase(log_.begin());
 }
