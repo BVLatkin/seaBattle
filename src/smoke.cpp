@@ -1,5 +1,4 @@
-// smoke.cpp — способность «Дымовая завеса».
-// ЗАГЛУШКА от Участника 1. Участник 3 заменяет тела методов.
+// smoke.cpp — дымовая завеса. Реализация: Эльдар.
 
 #include "smoke.h"
 
@@ -9,13 +8,13 @@ void SmokeScreen::Reset() {
 }
 
 bool SmokeScreen::Activate() {
-  return false;  // TODO(Участник 3): поставить завесу, потратить использование.
+  return false;  // TODO(Эльдар)
 }
 
 ShotResult SmokeScreen::Filter(ShotResult real) const {
-  return real;  // TODO(Участник 3): скрыть результат от компьютера.
+  return real;  // TODO(Эльдар)
 }
 
 void SmokeScreen::OnEnemyTurnEnd() {
-  // TODO(Участник 3): завеса рассеивается.
+  // TODO(Эльдар)
 }

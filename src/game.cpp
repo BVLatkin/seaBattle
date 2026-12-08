@@ -1,5 +1,4 @@
-// game.cpp — правила партии.
-// Ответственный: Участник 1 (ветка feature/gui).
+// game.cpp — правила партии и способности. Автор: Богдан.
 
 #include "game.h"
 
@@ -32,7 +31,7 @@ std::string LineName(int line, bool horizontal) {
   return "столбцу " + std::string(1, static_cast<char>('A' + line));
 }
 
-}  // namespace
+}
 
 Game::Game(unsigned seed) : rng_(seed) { NewGame(); }
 
@@ -87,7 +86,7 @@ bool Game::UseSonar(Coord center) {
   sonar_readings_.push_back({center, ships});
   Log("Сонар в районе " + Board::CoordToString(center) +
       ": клеток с кораблями — " + std::to_string(ships));
-  phase_ = Phase::kComputerTurn;  // Сканирование тратит ход.
+  phase_ = Phase::kComputerTurn;
   return true;
 }
 
@@ -124,7 +123,7 @@ void Game::AfterPlayerShot(ShotResult result) {
     return;
   }
   if (phase_ == Phase::kCounterattack) {
-    phase_ = Phase::kComputerTurn;  // Компьютер продолжает свой ход.
+    phase_ = Phase::kComputerTurn;
     return;
   }
   if (result == ShotResult::kMiss) phase_ = Phase::kComputerTurn;
@@ -133,7 +132,6 @@ void Game::AfterPlayerShot(ShotResult result) {
 void Game::ComputerStep() {
   if (phase_ != Phase::kComputerTurn) return;
 
-  // Защита от зацикливания, если ИИ выдаёт уже обстрелянные клетки.
   const int kMaxAttempts = 500;
   for (int attempt = 0; attempt < kMaxAttempts; ++attempt) {
     Coord shot = AskAi();
@@ -145,13 +143,11 @@ void Game::ComputerStep() {
     ResolveComputerShot(shot, real);
     return;
   }
-  // ИИ застрял — стреляем по случайной свободной клетке, чтобы игра шла.
   Coord shot = RandomOpenCell();
   ResolveComputerShot(shot, player_board_.Shoot(shot.row, shot.col));
 }
 
-// Спрашивает у ИИ клетку. Если ИИ выбросил исключение (например, решил,
-// что клеток не осталось), игра не падает, а берёт случайную свободную.
+// Если ИИ выбросил исключение, стреляем по случайной свободной клетке.
 Coord Game::AskAi() {
   try {
     return ai_->NextShot();
@@ -174,7 +170,6 @@ Coord Game::RandomOpenCell() {
 }
 
 void Game::ResolveComputerShot(Coord shot, ShotResult real) {
-  // Под дымовой завесой компьютер получает искажённый результат.
   ShotResult seen = smoke_.active() ? smoke_.Filter(real) : real;
   ai_->ReportResult(shot, seen);
   last_computer_shot_ = shot;

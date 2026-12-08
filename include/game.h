@@ -1,9 +1,4 @@
-// game.h — правила партии: игрок против компьютера, со способностями.
-// Ответственный: Участник 1 (ветка feature/gui).
-//
-// Game ничего не рисует и не читает с клавиатуры: окно (gui.cpp) вызывает
-// методы-действия и затем рисует текущее состояние. Поэтому логику можно
-// проверять тестами без окна (tests/game_test.cpp).
+// game.h — правила партии и способности. Автор: Богдан.
 
 #ifndef SEABATTLE_GAME_H_
 #define SEABATTLE_GAME_H_
@@ -18,16 +13,14 @@
 #include "counterattack.h"
 #include "smoke.h"
 
-// Этап партии.
 enum class Phase {
-  kSetup,          // Расстановка флота перед боем.
-  kPlayerTurn,     // Ход игрока.
-  kComputerTurn,   // Ход компьютера.
-  kCounterattack,  // Ответный выстрел игрока посреди хода компьютера.
-  kGameOver,       // Партия окончена.
+  kSetup,
+  kPlayerTurn,
+  kComputerTurn,
+  kCounterattack,
+  kGameOver,
 };
 
-// Результат сканирования сонаром — показывается на поле противника.
 struct SonarReading {
   Coord center;
   int ships;
@@ -37,23 +30,17 @@ class Game {
  public:
   explicit Game(unsigned seed);
 
-  // Новая партия: случайная расстановка, этап kSetup.
   void NewGame();
 
-  // Перемешать свой флот (только на этапе kSetup).
   bool ShufflePlayerFleet();
 
-  // Начать бой (kSetup -> kPlayerTurn).
   bool StartBattle();
 
-  // Действия игрока. Возвращают false, если действие сейчас невозможно.
   bool PlayerShoot(Coord target);
-  bool UseSonar(Coord center);                 // Тратит ход.
-  bool UseTorpedo(int line, bool horizontal);  // Как выстрел.
-  bool UseSmoke();                             // Ход не тратит.
+  bool UseSonar(Coord center);
+  bool UseTorpedo(int line, bool horizontal);
+  bool UseSmoke();
 
-  // Один выстрел компьютера. Окно вызывает его с паузой,
-  // чтобы игрок успевал увидеть каждый выстрел.
   void ComputerStep();
 
   Phase phase() const { return phase_; }
@@ -97,4 +84,4 @@ class Game {
   Coord last_computer_shot_{-1, -1};
 };
 
-#endif  // SEABATTLE_GAME_H_
+#endif

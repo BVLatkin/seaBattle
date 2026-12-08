@@ -1,5 +1,4 @@
-// board.cpp — реализация игрового поля.
-// Ответственный: Участник 1 (ветка feature/core, доработано в feature/gui).
+// board.cpp — игровое поле. Автор: Богдан.
 
 #include "board.h"
 
@@ -31,7 +30,6 @@ bool Board::CanPlace(int row, int col, int length, bool horizontal) const {
     int r = horizontal ? row : row + i;
     int c = horizontal ? col + i : col;
     if (!InBounds(r, c)) return false;
-    // Проверяем саму клетку и всех 8 соседей.
     for (int dr = -1; dr <= 1; ++dr) {
       for (int dc = -1; dc <= 1; ++dc) {
         int nr = r + dr;
@@ -68,7 +66,7 @@ void Board::PlaceRandomly(std::mt19937& rng) {
       for (int attempt = 0; attempt < 1000 && !placed; ++attempt) {
         placed = PlaceShip(pos(rng), pos(rng), length, dir(rng) == 1);
       }
-      if (!placed) {  // Редкий тупик — начинаем расстановку заново.
+      if (!placed) {
         ok = false;
         break;
       }
