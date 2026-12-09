@@ -1,5 +1,3 @@
-// smoke.cpp — способность «Дымовая завеса».
-// ЗАГЛУШКА от Участника 1. Участник 3 заменяет тела методов.
 
 #include "smoke.h"
 
@@ -9,13 +7,23 @@ void SmokeScreen::Reset() {
 }
 
 bool SmokeScreen::Activate() {
-  return false;  // TODO(Участник 3): поставить завесу, потратить использование.
+  if (active_ || uses_left_ == 0) {
+    return false;
+  }
+
+  --uses_left_;
+  active_ = true;
+  return true;
 }
 
 ShotResult SmokeScreen::Filter(ShotResult real) const {
-  return real;  // TODO(Участник 3): скрыть результат от компьютера.
+  if (active_) {
+    return ShotResult::kMiss;
+  }
+
+  return real;
 }
 
 void SmokeScreen::OnEnemyTurnEnd() {
-  // TODO(Участник 3): завеса рассеивается.
+  active_ = false;
 }

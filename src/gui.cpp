@@ -1,9 +1,4 @@
-// gui.cpp — окно игры на библиотеке raylib.
-// Ответственный: Участник 1 (ветка feature/gui).
-//
-// Слева — ваш флот, справа — поле противника. Ход — щелчок мышью по полю
-// противника. Внизу кнопки способностей и журнал боя. Поле рисуется заново
-// каждый кадр на одном и том же месте, поэтому ничего не «прокручивается».
+// gui.cpp — окно игры: поля, кнопки, журнал боя. Автор: Богдан.
 
 #include "gui.h"
 
@@ -14,18 +9,14 @@
 
 namespace {
 
-// --- Размеры и расположение -------------------------------------------------
-
 constexpr int kWindowWidth = 1100;
 constexpr int kWindowHeight = 820;
-constexpr int kCell = 400 / Board::kSize;  // Подстраивается под размер поля.
+constexpr int kCell = 400 / Board::kSize;
 constexpr int kGrid = kCell * Board::kSize;
 constexpr int kPlayerX = 80;
 constexpr int kEnemyX = 620;
 constexpr int kBoardY = 150;
-constexpr float kComputerDelay = 0.6f;  // Пауза между выстрелами компьютера.
-
-// --- Цвета ------------------------------------------------------------------
+constexpr float kComputerDelay = 0.6f;
 
 constexpr Color kBackground{12, 28, 48, 255};
 constexpr Color kWater{24, 66, 110, 255};
@@ -46,7 +37,6 @@ constexpr Color kButtonDisabled{34, 48, 66, 255};
 constexpr Color kSmoke{170, 178, 188, 255};
 constexpr Color kDark{12, 20, 32, 255};
 
-// Что делает щелчок по полю противника.
 enum class Mode { kShoot, kSonar, kTorpedoRow, kTorpedoColumn };
 
 enum class Action {
@@ -73,7 +63,6 @@ class GameWindow {
   void Run();
 
  private:
-  // Ввод и логика кадра.
   void HandleInput();
   void DoAction(Action action);
   void ClickEnemyCell(Coord cell);
@@ -83,7 +72,6 @@ class GameWindow {
   bool CanTarget() const;
   bool InHighlight(Coord hover, int row, int col) const;
 
-  // Рисование.
   void LoadUiFont();
   void Draw();
   void DrawBoard(const Board& board, int x, bool is_enemy);
@@ -105,8 +93,6 @@ class GameWindow {
   float computer_timer_ = 0.0f;
 };
 
-// --- Цикл окна --------------------------------------------------------------
-
 void GameWindow::Run() {
   SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
   InitWindow(kWindowWidth, kWindowHeight, "Морской бой");
@@ -125,14 +111,14 @@ void GameWindow::Run() {
   CloseWindow();
 }
 
-// Шрифт с кириллицей: сначала из папки assets проекта, потом системные.
+// Шрифт с кириллицей: сначала из assets, потом системные.
 void GameWindow::LoadUiFont() {
   std::vector<int> codepoints;
   for (int c = 32; c < 127; ++c) codepoints.push_back(c);
-  for (int c = 0x410; c <= 0x44F; ++c) codepoints.push_back(c);  // А..я
+  for (int c = 0x410; c <= 0x44F; ++c) codepoints.push_back(c);
   for (int c : {0x401, 0x451, 0x2014, 0x2026, 0x2192, 0x2193, 0x00AB,
                 0x00BB, 0x00D7}) {
-    codepoints.push_back(c);  // Ё ё — … → ↓ « » ×
+    codepoints.push_back(c);
   }
 
   const std::string app_dir = GetApplicationDirectory();
@@ -156,10 +142,8 @@ void GameWindow::LoadUiFont() {
       return;
     }
   }
-  font_ = GetFontDefault();  // Без кириллицы, но окно всё равно откроется.
+  font_ = GetFontDefault();
 }
-
-// --- Ввод -------------------------------------------------------------------
 
 void GameWindow::HandleInput() {
   if (!CanTarget() || game_.phase() == Phase::kCounterattack) {
@@ -190,7 +174,6 @@ void GameWindow::HandleInput() {
 }
 
 void GameWindow::DoAction(Action action) {
-  // Повторный щелчок по активной кнопке отменяет режим.
   auto toggle = [this](Mode mode) {
     mode_ = mode_ == mode ? Mode::kShoot : mode;
   };
@@ -310,7 +293,6 @@ bool GameWindow::CanTarget() const {
          game_.phase() == Phase::kCounterattack;
 }
 
-// Какие клетки подсвечивать под курсором в текущем режиме.
 bool GameWindow::InHighlight(Coord hover, int row, int col) const {
   switch (mode_) {
     case Mode::kShoot:
@@ -325,8 +307,6 @@ bool GameWindow::InHighlight(Coord hover, int row, int col) const {
   }
   return false;
 }
-
-// --- Рисование ----------------------------------------------------------------
 
 void GameWindow::Draw() {
   ClearBackground(kBackground);
@@ -345,7 +325,6 @@ void GameWindow::Draw() {
   DrawBoard(enemy, kEnemyX, true);
   DrawSonarReadings();
 
-  // Последний выстрел компьютера — жёлтая рамка на вашем поле.
   const Coord last = game_.last_computer_shot();
   if (Board::InBounds(last.row, last.col)) {
     DrawRectangleLinesEx({static_cast<float>(kPlayerX + last.col * kCell),
@@ -381,7 +360,6 @@ void GameWindow::DrawLabels(int x) {
 }
 
 void GameWindow::DrawBoard(const Board& board, int x, bool is_enemy) {
-  // Корабли противника скрыты, пока партия не закончилась.
   const bool hide_ships = is_enemy && game_.phase() != Phase::kGameOver;
   Coord hover{-1, -1};
   const bool has_hover = is_enemy && CanTarget() && HoveredEnemyCell(&hover);
@@ -400,7 +378,6 @@ void GameWindow::DrawBoard(const Board& board, int x, bool is_enemy) {
       DrawRectangleRec(cell, lit ? kWaterHover : kWater);
 
       if (state == Cell::kShip && !hide_ships) {
-        // После поражения уцелевшие корабли противника видны полупрозрачно.
         DrawRectangleRounded(inner, 0.3f, 4,
                              is_enemy ? Fade(kShipColor, 0.6f) : kShipColor);
       } else if (state == Cell::kHit) {
@@ -436,7 +413,6 @@ void GameWindow::DrawSonarReadings() {
                          static_cast<float>((c1 - c0 + 1) * kCell),
                          static_cast<float>((r1 - r0 + 1) * kCell)};
     DrawRectangleLinesEx(area, 2, kAccent);
-    // Число клеток с кораблями — в жёлтом кружке на углу области.
     const Vector2 badge{area.x + area.width - 4, area.y + 4};
     DrawCircleV(badge, 13, kAccent);
     TextCentered(std::to_string(reading.ships), badge.x, badge.y - 10, 20,
@@ -526,7 +502,7 @@ float GameWindow::TextWidth(const std::string& text, float size) {
   return MeasureTextEx(font_, text.c_str(), size, 1.0f).x;
 }
 
-}  // namespace
+}
 
 void RunGameWindow(Game& game) {
   GameWindow window(game);
