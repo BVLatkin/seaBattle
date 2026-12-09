@@ -1,11 +1,5 @@
-// ai.cpp — компьютерный противник (ИИ). Автор: Эльдар.
-
-
-// ai.cpp — реализация компьютерного противника.
 
 #include "ai.h"
-
-#include <stdexcept>
 
 Ai::Ai(unsigned seed) : rng_(seed) {}
 
@@ -16,6 +10,7 @@ bool Ai::IsShot(Coord coord) const {
 void Ai::AddTarget(Coord coord) {
   if (!Board::InBounds(coord.row, coord.col)) return;
   if (IsShot(coord)) return;
+  if (excluded_[coord.row][coord.col]) return;
 
   for (const Coord& target : targets_) {
     if (target.row == coord.row && target.col == coord.col) {
@@ -31,23 +26,35 @@ Coord Ai::NextShot() {
     Coord target = targets_.back();
     targets_.pop_back();
 
-    if (!IsShot(target)) {
+    if (!IsShot(target) && !excluded_[target.row][target.col]) {
       return target;
     }
   }
 
   std::vector<Coord> available;
 
+  // Сначала выбираем клетки, которые не исключены.
   for (int row = 0; row < Board::kSize; ++row) {
     for (int col = 0; col < Board::kSize; ++col) {
-      if (!shots_[row][col]) {
+      if (!shots_[row][col] && !excluded_[row][col]) {
         available.push_back({row, col});
       }
     }
   }
 
+  // Если такие клетки закончились, берём любые необстрелянные.
   if (available.empty()) {
-    throw std::runtime_error("Нет доступных клеток для выстрела.");
+    for (int row = 0; row < Board::kSize; ++row) {
+      for (int col = 0; col < Board::kSize; ++col) {
+        if (!shots_[row][col]) {
+          available.push_back({row, col});
+        }
+      }
+    }
+  }
+
+  if (available.empty()) {
+    return {0, 0};
   }
 
   std::uniform_int_distribution<int> dist(
@@ -89,7 +96,7 @@ void Ai::ReportResult(Coord shot, ShotResult result) {
       for (int row = hit.row - 1; row <= hit.row + 1; ++row) {
         for (int col = hit.col - 1; col <= hit.col + 1; ++col) {
           if (Board::InBounds(row, col)) {
-            shots_[row][col] = true;
+            excluded_[row][col] = true;
           }
         }
       }
@@ -98,7 +105,7 @@ void Ai::ReportResult(Coord shot, ShotResult result) {
     for (int row = shot.row - 1; row <= shot.row + 1; ++row) {
       for (int col = shot.col - 1; col <= shot.col + 1; ++col) {
         if (Board::InBounds(row, col)) {
-          shots_[row][col] = true;
+          excluded_[row][col] = true;
         }
       }
     }

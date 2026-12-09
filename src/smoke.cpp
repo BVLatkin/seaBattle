@@ -1,4 +1,3 @@
-// smoke.cpp — способность «Дымовая завеса». Автор: Эльдар.
 
 #include "smoke.h"
 
@@ -8,13 +7,23 @@ void SmokeScreen::Reset() {
 }
 
 bool SmokeScreen::Activate() {
-  return false;  // TODO(Эльдар)
+  if (active_ || uses_left_ == 0) {
+    return false;
+  }
+
+  --uses_left_;
+  active_ = true;
+  return true;
 }
 
 ShotResult SmokeScreen::Filter(ShotResult real) const {
-  return real;  // TODO(Эльдар)
+  if (active_) {
+    return ShotResult::kMiss;
+  }
+
+  return real;
 }
 
 void SmokeScreen::OnEnemyTurnEnd() {
-  // TODO(Эльдар)
+  active_ = false;
 }

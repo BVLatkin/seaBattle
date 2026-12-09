@@ -36,6 +36,9 @@ class Ai {
   // Информация об уже обстрелянных клетках.
   bool shots_[Board::kSize][Board::kSize]{};
 
+  // Клетки рядом с уничтоженными кораблями.
+  bool excluded_[Board::kSize][Board::kSize]{};
+
   // Координаты попаданий по раненым кораблям.
   std::vector<Coord> hits_;
 
