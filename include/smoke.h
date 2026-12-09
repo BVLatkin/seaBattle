@@ -8,7 +8,7 @@
 class SmokeScreen {
  public:
   // Число использований; 0 — способность выключена.
-  static constexpr int kUses = 0;
+  static constexpr int kUses = 1;
 
   void Reset();
 

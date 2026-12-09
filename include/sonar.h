@@ -6,7 +6,7 @@
 #include "board.h"
 
 // Число использований; 0 — способность выключена.
-constexpr int kSonarUses = 0;
+constexpr int kSonarUses = 3;
 
 // Сколько клеток с кораблями (kShip и kHit) в квадрате 3×3 вокруг center.
 int SonarScan(const Board& board, Coord center);
